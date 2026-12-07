@@ -55,6 +55,16 @@ class SummernoteController {
     }
   }
 
+  /// Shows or hides the toolbar's mic (see [SummernoteEditor.onVoicePressed]).
+  Future<void> setVoiceButtonVisible(bool visible) async {
+    if (_webViewController == null) return;
+    try {
+      await _webViewController!.evaluateJavascript(source: "window.setVoiceButtonVisible($visible);");
+    } catch (e) {
+      log("Error showing the voice button: $e");
+    }
+  }
+
   /// Sets the HTML content of the editor.
   ///
   /// [content] should be a valid HTML string.

@@ -88,6 +88,20 @@
         background: #f1f5f9 !important;
       }
 
+      /* Voice dictation: the mic is hidden unless the app shows it (setVoiceButtonVisible). */
+      .note-btn-group.note-voice {
+        display: none !important;
+      }
+      body.voice-enabled .note-btn-group.note-voice {
+        display: inline-flex !important;
+      }
+      .note-btn-group.note-voice .note-btn svg {
+        width: 16px;
+        height: 16px;
+        vertical-align: middle;
+        fill: #0f7c80;
+      }
+
       /* Hide some toolbar items for minimal setup */
       .note-btn-group.note-table,
       .note-btn-group.note-insert,
@@ -193,7 +207,33 @@
             minHeight: 300,
             placeholder: "Start typing...",
             focus: false,
+            buttons: {
+              // Voice dictation: asks the app to open its dictation dialog.
+              voice: function (context) {
+                const ui = $.summernote.ui;
+                return ui
+                  .button({
+                    contents:
+                      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>',
+                    tooltip: "Speak into this box",
+                    click: function () {
+                      try {
+                        if (
+                          window.flutter_inappwebview &&
+                          window.flutter_inappwebview.callHandler
+                        ) {
+                          window.flutter_inappwebview.callHandler("voiceButtonPressed");
+                        }
+                      } catch (error) {
+                        console.error("Error in voice button:", error);
+                      }
+                    },
+                  })
+                  .render();
+              },
+            },
             toolbar: [
+              ["voice", ["voice"]],
               // ["style", ["style"]],
               ["font", ["bold", "italic", "underline"]],
               // ["font", ["bold", "italic", "underline", "clear"]],
@@ -306,6 +346,10 @@
         }, 5000);
 
         // Global functions for Flutter integration
+        window.setVoiceButtonVisible = function (visible) {
+          document.body.classList.toggle("voice-enabled", !!visible);
+        };
+
         window.getContent = function () {
           try {
             if (checkScriptsLoaded() && $("#summernote").length) {

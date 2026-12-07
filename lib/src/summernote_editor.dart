@@ -31,6 +31,10 @@ class SummernoteEditor extends StatefulWidget {
   /// Initial content to display in the editor when it loads.
   final String? initialContent;
 
+  /// Called when the toolbar's mic is pressed. The mic shows only while this is set; leave it null
+  /// for an editor without voice dictation.
+  final VoidCallback? onVoicePressed;
+
   /// Creates a new SummernoteEditor widget.
   ///
   /// [controller] is optional. If not provided, the widget will create its own controller.
@@ -45,6 +49,7 @@ class SummernoteEditor extends StatefulWidget {
     this.onFocus,
     this.onBlur,
     this.initialContent,
+    this.onVoicePressed,
   });
 
   @override
@@ -157,6 +162,7 @@ class SummernoteEditorState extends State<SummernoteEditor> {
                       _errorMessage = '';
                     });
                     _controller.setReady(true);
+                    _controller.setVoiceButtonVisible(widget.onVoicePressed != null);
                     log("Editor loading state set to false");
 
                     // Set initial content if provided
@@ -168,6 +174,11 @@ class SummernoteEditorState extends State<SummernoteEditor> {
                     }
                   }
                 },
+              );
+
+              controller.addJavaScriptHandler(
+                handlerName: 'voiceButtonPressed',
+                callback: (args) => widget.onVoicePressed?.call(),
               );
 
               controller.addJavaScriptHandler(
@@ -278,6 +289,14 @@ class SummernoteEditorState extends State<SummernoteEditor> {
   /// This allows dynamic controller replacement if needed.
   void setController(SummernoteController newController) {
     _controller = newController;
+  }
+
+  @override
+  void didUpdateWidget(covariant SummernoteEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if ((oldWidget.onVoicePressed == null) != (widget.onVoicePressed == null) && _controller.isReady) {
+      _controller.setVoiceButtonVisible(widget.onVoicePressed != null);
+    }
   }
 
   @override
